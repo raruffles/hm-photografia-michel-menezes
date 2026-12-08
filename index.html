@@ -314,6 +314,11 @@ h2{font-size:20px;letter-spacing:-.01em}
 </header>
 <div class="main">
 <div class="topbar" aria-label="Opções de visualização">
+  <div class="control-group" id="media-filter" role="group" aria-label="Filtrar por mídia">
+    <button type="button" class="ctrl-btn" data-media="all" aria-pressed="true" title="Mostrar fotos e vídeos">Tudo</button>
+    <button type="button" class="ctrl-btn" data-media="photo" aria-pressed="false" title="Mostrar somente fotos">Fotos</button>
+    <button type="button" class="ctrl-btn" data-media="video" aria-pressed="false" title="Mostrar somente vídeos">Vídeos</button>
+  </div>
   <div class="control-group" role="group" aria-label="Tamanho da visualização">
     <button type="button" class="ctrl-btn" data-grid="large" aria-pressed="false" title="Tela toda (1 coluna)" aria-label="Visualização grande — tela toda">
       <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="1"/></svg>
@@ -369,14 +374,17 @@ const pages={
 const main=document.querySelector('#main'),nav=document.querySelector('#navigation'),toggle=document.querySelector('.menu-toggle'),lb=document.querySelector('.lightbox');
 let current=[],active=0,lastFocus=null;
 let gridMode=localStorage.getItem('hm_grid')||'medium';
-let themeMode=localStorage.getItem('hm_theme')||'light';
+let mediaFilter='all';
+const systemDarkQuery=window.matchMedia('(prefers-color-scheme: dark)');
+const savedTheme=localStorage.getItem('hm_theme');
+let themeMode=savedTheme||(systemDarkQuery.matches?'dark':'light');
 
 const sunIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>';
 const moonIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>';
-function applyTheme(mode){
+function applyTheme(mode,persist=false){
   themeMode=mode==='dark'?'dark':'light';
   document.documentElement.dataset.theme=themeMode;
-  localStorage.setItem('hm_theme',themeMode);
+  if(persist)localStorage.setItem('hm_theme',themeMode);
   const btn=document.getElementById('theme-toggle');
   if(btn){
     btn.setAttribute('aria-pressed',String(themeMode==='dark'));
@@ -384,6 +392,9 @@ function applyTheme(mode){
     btn.title=themeMode==='dark'?'Mudar para modo claro':'Mudar para modo escuro';
   }
 }
+systemDarkQuery.addEventListener('change',e=>{
+  if(!localStorage.getItem('hm_theme'))applyTheme(e.matches?'dark':'light',false);
+});
 function applyGrid(mode){
   gridMode=['large','medium','small'].includes(mode)?mode:'medium';
   localStorage.setItem('hm_grid',gridMode);
@@ -391,9 +402,15 @@ function applyGrid(mode){
   const g=main.querySelector('.gallery');
   if(g)render();
 }
+function applyMediaFilter(mode){
+  mediaFilter=['all','photo','video'].includes(mode)?mode:'all';
+  document.querySelectorAll('[data-media]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.media===mediaFilter)));
+  render();
+}
 document.querySelectorAll('[data-grid]').forEach(b=>b.addEventListener('click',()=>applyGrid(b.dataset.grid)));
-document.getElementById('theme-toggle')?.addEventListener('click',()=>applyTheme(themeMode==='dark'?'light':'dark'));
-applyTheme(themeMode);
+document.querySelectorAll('[data-media]').forEach(b=>b.addEventListener('click',()=>applyMediaFilter(b.dataset.media)));
+document.getElementById('theme-toggle')?.addEventListener('click',()=>applyTheme(themeMode==='dark'?'light':'dark',true));
+applyTheme(themeMode,false);
 document.querySelectorAll('[data-grid]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.grid===gridMode)));
 
 function closeMenu(){nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.textContent='Menu'}
@@ -518,13 +535,17 @@ function render(){
   main.replaceChildren();
   window.scrollTo(0,0);
 
+  const filterEl=document.getElementById('media-filter');
+  if(filterEl)filterEl.hidden=(page==='sobre'||page==='contato');
+
   if(page==='sobre'){
     main.innerHTML='<article class="info page-enter"><h1>Michel Menezes</h1><img src="'+base+'retrato.webp" alt="Retrato do fotógrafo Michel Menezes com sua câmera em Arraial do Cabo"><p>Fotógrafo profissional em Arraial do Cabo e Região dos Lagos, Rio de Janeiro. Especializado em fotografia de casal, pré-wedding, ensaios praianos, 15 anos, gestante e pacotes com drone e vídeo.</p><p>Cada ensaio é dirigido de forma leve e natural, aproveitando a luz real e as paisagens únicas do litoral de Arraial do Cabo.</p><div class="cta-row"><a class="btn-primary" href="'+whatsapp+'" target="_blank" rel="noopener noreferrer">Conversar pelo WhatsApp ↗</a><a class="btn-secondary" href="#contato">Ver pacotes e FAQ</a></div></article>';
     return;
   }
   if(page==='contato'){renderContact();return}
 
-  current=page==='inicio'?data:data.filter(d=>d.groups.includes(page));
+  const pageItems=page==='inicio'?data:data.filter(d=>d.groups.includes(page));
+  current=mediaFilter==='all'?pageItems:pageItems.filter(d=>mediaFilter==='video'?d.type==='video':d.type!=='video');
   const head=document.createElement('div');
   head.className=page==='inicio'?'sr-only':'page-heading page-enter';
   const title=document.createElement('h1');
