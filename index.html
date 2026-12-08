@@ -164,8 +164,9 @@ h2{font-size:20px;letter-spacing:-.01em}
 .column{display:grid;gap:var(--gap);min-width:0}
 .work{margin:0;min-width:0;opacity:0;transform:translateY(14px);animation:fadeUp .55s var(--ease) forwards;animation-delay:calc(min(var(--order,0),10) * 45ms)}
 .photo{display:block;width:100%;position:relative;overflow:hidden;text-align:left;line-height:0;background:#f5f5f5}
-.photo img{width:100%;height:auto;transition:transform .55s var(--ease),opacity .28s var(--ease);will-change:transform}
-.photo:hover img{transform:scale(1.028);opacity:.92}
+.photo img,.photo video{width:100%;height:auto;display:block;transition:transform .55s var(--ease),opacity .28s var(--ease);will-change:transform}
+.photo:hover img,.photo:hover video{transform:scale(1.028);opacity:.92}
+.video-badge{position:absolute;top:10px;right:10px;padding:4px 8px;background:rgba(0,0,0,.68);color:#fff;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;line-height:1.2;pointer-events:none;backdrop-filter:blur(4px)}
 .caption{display:none}
 
 .info{max-width:760px;padding:28px 0 48px}
@@ -213,7 +214,8 @@ h2{font-size:20px;letter-spacing:-.01em}
 .lightbox{position:fixed;inset:0;z-index:30;background:rgba(255,255,255,.98);display:grid;place-items:center;padding:48px 70px;animation:fadeIn .22s var(--ease)}
 .lightbox[hidden]{display:none}
 .lightbox figure{margin:0;max-width:100%;display:grid;justify-items:center;gap:10px;animation:zoomIn .28s var(--ease)}
-.lightbox img{width:auto;max-width:100%;max-height:calc(100dvh - 105px);object-fit:contain}
+.lightbox img,.lightbox video{width:auto;max-width:100%;max-height:calc(100dvh - 105px);object-fit:contain;background:#000}
+.lightbox img{background:transparent}
 .lightbox figcaption{color:var(--text);font-size:14px;text-align:center}
 .lb-close,.lb-prev,.lb-next{position:absolute;font-size:27px;line-height:1;padding:10px;min-width:44px;min-height:44px;transition:opacity .18s var(--ease),transform .18s var(--ease)}
 .lb-close:hover,.lb-prev:hover,.lb-next:hover{opacity:.6;transform:scale(1.08)}
@@ -247,7 +249,7 @@ h2{font-size:20px;letter-spacing:-.01em}
   .column{display:contents}
   .work{width:100%;order:var(--order)}
   .photo{width:fit-content;max-width:100%;overflow:hidden}
-  .photo img{width:auto;height:clamp(142px,39vw,225px);max-width:100%;object-fit:contain;object-position:left}
+  .photo img,.photo video{width:auto;height:clamp(142px,39vw,225px);max-width:100%;object-fit:contain;object-position:left}
   .caption{display:block;margin-top:5px;font-size:14px;color:#1f1f1f;line-height:1.5}
   .caption .detail{color:var(--muted);font-size:12px}
   .info,.contact-page{padding:0}
@@ -275,28 +277,32 @@ h2{font-size:20px;letter-spacing:-.01em}
 </nav>
 </header>
 <main id="main" class="main" aria-live="polite"></main>
-<div class="lightbox" role="dialog" aria-modal="true" aria-label="Visualização da fotografia" hidden><button class="lb-close" aria-label="Fechar">×</button><button class="lb-prev" aria-label="Foto anterior">‹</button><figure><img alt=""><figcaption></figcaption></figure><button class="lb-next" aria-label="Próxima foto">›</button></div>
+<div class="lightbox" role="dialog" aria-modal="true" aria-label="Visualização da mídia" hidden><button class="lb-close" aria-label="Fechar">×</button><button class="lb-prev" aria-label="Item anterior">‹</button><figure><img alt="" hidden><video controls playsinline hidden></video><figcaption></figcaption></figure><button class="lb-next" aria-label="Próximo item">›</button></div>
 <script>
 const base='assets/images/';
+const videoBase='assets/videos/';
+const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const waBase='https://wa.me/5521985761367';
 const waLink=(msg)=>waBase+'?text='+encodeURIComponent(msg);
 const whatsapp=waLink('Olá Michel! Vi seu portfólio da HM Photografia e gostaria de consultar valores e disponibilidade para um ensaio em Arraial do Cabo.');
 const data=[
   {file:'02-casal-no-mar.webp',title:'Ensaio fotográfico de casal no mar em Arraial do Cabo',groups:['casal','praiano']},
+  {file:'video-01.mp4',type:'video',poster:'video-litoral.webp',title:'Vídeo aéreo e litoral de Arraial do Cabo — HM Photografia',groups:['drone-video','praiano']},
   {file:'06-casal-fim-de-tarde.webp',title:'Ensaio de casal ao pôr do sol em Arraial do Cabo',groups:['casal','praiano']},
   {file:'08-retrato-preto-branco.webp',title:'Retrato editorial de casal em preto e branco — HM Photografia',groups:['casal']},
   {file:'05-casal-vertical.webp',title:'Ensaio pré-wedding e casal em Arraial do Cabo, RJ',groups:['casal','praiano']},
+  {file:'video-02.mp4',type:'video',poster:'praiano-01.webp',title:'Ensaio praiano e filme cinematográfico em Arraial do Cabo',groups:['drone-video','praiano']},
   {file:'11-casal-vista-aerea.webp',title:'Fotografia aérea com drone em Arraial do Cabo — vista do litoral',groups:['praiano','drone-video','casal']},
   {file:'04-casal-barco-praia.webp',title:'Ensaio praiano de casal com barco na praia em Arraial do Cabo',groups:['casal','praiano']},
   {file:'07-casal-mirante.webp',title:'Ensaio fotográfico de casal no mirante em Arraial do Cabo',groups:['casal','praiano']},
+  {file:'video-03.mp4',type:'video',poster:'praiano-02.webp',title:'Captação em vídeo no litoral da Região dos Lagos — Michel Menezes',groups:['drone-video','praiano']},
   {file:'10-casal-silhueta.webp',title:'Silhueta de casal ao entardecer — fotografia autoral',groups:['casal']},
-  {file:'praiano-01.webp',title:'Ensaio praiano nas águas cristalinas de Arraial do Cabo',groups:['praiano','drone-video']},
-  {file:'praiano-02.webp',title:'Retrato no litoral da Região dos Lagos — Michel Menezes',groups:['praiano','drone-video']},
+  {file:'praiano-01.webp',title:'Ensaio praiano nas águas cristalinas de Arraial do Cabo',groups:['praiano']},
+  {file:'praiano-02.webp',title:'Retrato no litoral da Região dos Lagos — Michel Menezes',groups:['praiano']},
   {file:'09-casal-contra-luz.webp',title:'Ensaio de casal em contraluz dourada',groups:['casal']},
-  {file:'video-litoral.webp',title:'Litoral de Arraial do Cabo — fotograma de vídeo e drone',groups:['praiano','drone-video']},
+  {file:'video-04.mp4',type:'video',poster:'praiano-03.webp',title:'Mar azul de Arraial do Cabo em movimento — pacote drone e vídeo',groups:['drone-video','praiano']},
   {file:'01-casal-paisagem.webp',title:'Casal e paisagem costeira em Arraial do Cabo, RJ',groups:['casal','praiano']},
-  {file:'03-casal-na-agua.webp',title:'Ensaio fotográfico de casal na água em Arraial do Cabo',groups:['casal','praiano']},
-  {file:'praiano-03.webp',title:'Mar azul de Arraial do Cabo — fotograma de vídeo',groups:['praiano','drone-video']}
+  {file:'03-casal-na-agua.webp',title:'Ensaio fotográfico de casal na água em Arraial do Cabo',groups:['casal','praiano']}
 ];
 const pages={
   inicio:'Visão geral',
@@ -321,13 +327,29 @@ function photo(item,i){
   const b=document.createElement('button');
   b.type='button';
   b.className='photo';
-  b.setAttribute('aria-label','Ampliar: '+item.title);
-  const img=document.createElement('img');
-  img.src=base+item.file;
-  img.alt=item.title;
-  img.loading=i<4?'eager':'lazy';
-  img.decoding='async';
-  b.append(img);
+  b.setAttribute('aria-label',(item.type==='video'?'Reproduzir vídeo: ':'Ampliar: ')+item.title);
+  if(item.type==='video'){
+    const v=document.createElement('video');
+    v.src=videoBase+item.file;
+    if(item.poster)v.poster=base+item.poster;
+    v.muted=true;
+    v.loop=true;
+    v.playsInline=true;
+    v.autoplay=!reduceMotion;
+    v.preload='metadata';
+    v.setAttribute('aria-label',item.title);
+    const badge=document.createElement('span');
+    badge.className='video-badge';
+    badge.textContent='Vídeo';
+    b.append(v,badge);
+  }else{
+    const img=document.createElement('img');
+    img.src=base+item.file;
+    img.alt=item.title;
+    img.loading=i<4?'eager':'lazy';
+    img.decoding='async';
+    b.append(img);
+  }
   b.onclick=()=>openPhoto(i,b);
   const c=document.createElement('figcaption');
   c.className='caption';
@@ -457,13 +479,28 @@ function render(){
 function showPhoto(i){
   active=(i+current.length)%current.length;
   const item=current[active];
-  lb.querySelector('img').src=base+item.file;
-  lb.querySelector('img').alt=item.title;
+  const lbImg=lb.querySelector('img');
+  const lbVid=lb.querySelector('video');
+  lbVid.pause();
+  if(item.type==='video'){
+    lbImg.hidden=true;
+    lbImg.removeAttribute('src');
+    lbVid.hidden=false;
+    lbVid.src=videoBase+item.file;
+    if(item.poster)lbVid.poster=base+item.poster;
+    lbVid.play().catch(()=>{});
+  }else{
+    lbVid.hidden=true;
+    lbVid.removeAttribute('src');
+    lbImg.hidden=false;
+    lbImg.src=base+item.file;
+    lbImg.alt=item.title;
+  }
   lb.querySelector('figcaption').textContent=item.title;
   lb.querySelector('.lb-prev').hidden=lb.querySelector('.lb-next').hidden=current.length<2;
 }
 function openPhoto(i,el){lastFocus=el;showPhoto(i);lb.hidden=false;document.body.style.overflow='hidden';lb.querySelector('.lb-close').focus()}
-function closeLightbox(restore=true){if(lb.hidden)return;lb.hidden=true;document.body.style.overflow='';if(restore)lastFocus?.focus()}
+function closeLightbox(restore=true){if(lb.hidden)return;lb.querySelector('video').pause();lb.hidden=true;document.body.style.overflow='';if(restore)lastFocus?.focus()}
 lb.querySelector('.lb-close').onclick=()=>closeLightbox();
 lb.querySelector('.lb-prev').onclick=()=>showPhoto(active-1);
 lb.querySelector('.lb-next').onclick=()=>showPhoto(active+1);
