@@ -174,22 +174,22 @@ h2{font-size:20px;letter-spacing:-.01em}
 .instagram:hover{opacity:.75;transform:translateX(2px)}
 .location{font-size:12px;color:var(--muted);margin-top:23px}
 
-/* Controles de Visualização (Grid + Tema) */
-.view-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+/* Barra Superior de Visualização (Grid com ícones + Tema) */
+.topbar{position:sticky;top:0;z-index:15;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 0 12px;background:var(--background);transition:background-color .25s var(--ease)}
 .control-group{display:inline-flex;border:1px solid var(--border);background:var(--surface)}
-.ctrl-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:0 10px;font-size:11px;font-weight:500;letter-spacing:.03em;color:var(--muted);transition:background-color .18s var(--ease),color .18s var(--ease)}
+.ctrl-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:34px;min-height:34px;padding:0 9px;font-size:11px;font-weight:500;letter-spacing:.03em;color:var(--muted);transition:background-color .18s var(--ease),color .18s var(--ease)}
 .ctrl-btn:hover{color:var(--title)}
 .ctrl-btn[aria-pressed="true"]{background:var(--btn-bg);color:var(--btn-text)}
-.ctrl-btn svg{width:13px;height:13px;flex:none}
+.ctrl-btn svg{width:15px;height:15px;flex:none}
 .theme-btn{border:1px solid var(--border);background:var(--surface)}
 
-.main{margin-left:var(--sidebar);padding:16px 11px 16px 0;min-height:100vh}
+.main{margin-left:var(--sidebar);padding:14px 14px 20px 0;min-height:100vh}
 .page-enter{animation:fadeUp .42s var(--ease) both}
 .page-heading{padding:6px 0 19px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .page-heading p{font-size:13px;color:var(--muted)}
 
 .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);align-items:start}
-.gallery.grid-large{grid-template-columns:minmax(0,1fr);max-width:1040px}
+.gallery.grid-large{grid-template-columns:minmax(0,1fr);width:100%;max-width:none}
 .gallery.grid-small{grid-template-columns:repeat(4,minmax(0,1fr))}
 .column{display:grid;gap:var(--gap);min-width:0}
 .work{margin:0;min-width:0;opacity:0;transform:translateY(14px);animation:fadeUp .55s var(--ease) forwards;animation-delay:calc(min(var(--order,0),10) * 45ms)}
@@ -310,17 +310,25 @@ h2{font-size:20px;letter-spacing:-.01em}
 <div class="nav-group"><a class="nav-link" href="#casal" data-page="casal">Fotografia de casal</a><a class="nav-link" href="#15-anos" data-page="15-anos">15 anos</a><a class="nav-link" href="#gestante" data-page="gestante">Gestante</a><a class="nav-link" href="#praiano" data-page="praiano">Praiano</a><a class="nav-link" href="#drone-video" data-page="drone-video">Pacotes com drone e vídeo</a></div>
 <div class="contacts"><a class="nav-link" href="#contato" data-page="contato">Contato</a><span class="contact-label">Orçamento pelo WhatsApp</span><a class="whatsapp" href="https://wa.me/5521985761367?text=Ol%C3%A1%20Michel!%20Vi%20seu%20portf%C3%B3lio%20da%20HM%20Photografia%20e%20gostaria%20de%20consultar%20valores%20e%20disponibilidade%20em%20Arraial%20do%20Cabo." target="_blank" rel="noopener noreferrer"><svg class="wa-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1.2-4.6a8.5 8.5 0 1 1 15.8-4.2Z"/><path d="M8 7.6c-.6.2-1 1-.8 2 .5 2.5 3.2 5.2 5.8 6 .9.2 2-.2 2.4-.8l.4-1.2-2.2-1.1-.9 1c-1.6-.7-2.8-1.8-3.5-3.5l.9-.8-1.1-2.1L8 7.6Z" fill="currentColor" stroke="none"/></svg>(21) 98576-1367</a><a class="instagram" href="https://www.instagram.com/_michelmenezes/" target="_blank" rel="noopener noreferrer">Instagram ↗</a></div>
 <p class="location">Arraial do Cabo, RJ — Região dos Lagos</p>
-<div class="view-controls" aria-label="Opções de visualização">
-  <div class="control-group" role="group" aria-label="Tamanho da grade">
-    <button type="button" class="ctrl-btn" data-grid="large" aria-pressed="false" title="Visualização grande (mais próxima)">Grande</button>
-    <button type="button" class="ctrl-btn" data-grid="medium" aria-pressed="true" title="Visualização padrão">Médio</button>
-    <button type="button" class="ctrl-btn" data-grid="small" aria-pressed="false" title="Visualização compacta (mais distante)">Pequeno</button>
-  </div>
-  <button type="button" class="ctrl-btn theme-btn" id="theme-toggle" aria-pressed="false" title="Alternar modo claro e escuro">Escuro</button>
-</div>
 </nav>
 </header>
-<main id="main" class="main" aria-live="polite"></main>
+<div class="main">
+<div class="topbar" aria-label="Opções de visualização">
+  <div class="control-group" role="group" aria-label="Tamanho da visualização">
+    <button type="button" class="ctrl-btn" data-grid="large" aria-pressed="false" title="Tela toda (1 coluna)" aria-label="Visualização grande — tela toda">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="1"/></svg>
+    </button>
+    <button type="button" class="ctrl-btn" data-grid="medium" aria-pressed="true" title="Grade média (2 colunas)" aria-label="Visualização média — 2 colunas">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1"/><rect x="9" y="9" width="5.5" height="5.5" rx="1"/></svg>
+    </button>
+    <button type="button" class="ctrl-btn" data-grid="small" aria-pressed="false" title="Grade compacta (4 colunas)" aria-label="Visualização pequena — grade compacta">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1.5" y="1.5" width="3.3" height="3.3" rx=".6"/><rect x="6.35" y="1.5" width="3.3" height="3.3" rx=".6"/><rect x="11.2" y="1.5" width="3.3" height="3.3" rx=".6"/><rect x="1.5" y="6.35" width="3.3" height="3.3" rx=".6"/><rect x="6.35" y="6.35" width="3.3" height="3.3" rx=".6"/><rect x="11.2" y="6.35" width="3.3" height="3.3" rx=".6"/><rect x="1.5" y="11.2" width="3.3" height="3.3" rx=".6"/><rect x="6.35" y="11.2" width="3.3" height="3.3" rx=".6"/><rect x="11.2" y="11.2" width="3.3" height="3.3" rx=".6"/></svg>
+    </button>
+  </div>
+  <button type="button" class="ctrl-btn theme-btn" id="theme-toggle" aria-pressed="false" title="Alternar modo claro e escuro" aria-label="Alternar modo claro e escuro"></button>
+</div>
+<main id="main" aria-live="polite"></main>
+</div>
 <div class="lightbox" role="dialog" aria-modal="true" aria-label="Visualização da mídia" hidden><button class="lb-close" aria-label="Fechar">×</button><button class="lb-prev" aria-label="Item anterior">‹</button><figure><img alt="" hidden><video controls playsinline hidden></video><figcaption></figcaption></figure><button class="lb-next" aria-label="Próximo item">›</button></div>
 <script>
 const base='assets/images/';
@@ -363,6 +371,8 @@ let current=[],active=0,lastFocus=null;
 let gridMode=localStorage.getItem('hm_grid')||'medium';
 let themeMode=localStorage.getItem('hm_theme')||'light';
 
+const sunIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>';
+const moonIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>';
 function applyTheme(mode){
   themeMode=mode==='dark'?'dark':'light';
   document.documentElement.dataset.theme=themeMode;
@@ -370,7 +380,8 @@ function applyTheme(mode){
   const btn=document.getElementById('theme-toggle');
   if(btn){
     btn.setAttribute('aria-pressed',String(themeMode==='dark'));
-    btn.textContent=themeMode==='dark'?'Claro':'Escuro';
+    btn.innerHTML=themeMode==='dark'?sunIcon:moonIcon;
+    btn.title=themeMode==='dark'?'Mudar para modo claro':'Mudar para modo escuro';
   }
 }
 function applyGrid(mode){
